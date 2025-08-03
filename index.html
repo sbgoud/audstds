@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditing & Accounting Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Fade-in animation for questions */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        
+        /* Custom button states */
+        .btn-correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .btn-incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Global Headings -->
+    <div class="text-center mb-6">
+        <h1 class="text-4xl font-bold text-gray-700">Auditing & Accounting Quiz</h1>
+        <h2 id="quiz-subtitle" class="text-lg text-gray-500 mt-2"></h2>
+    </div>
+
+    <!-- Main Quiz Container -->
+    <div id="quiz-container" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8">
+
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <div class="flex justify-between items-center mb-4">
+                <p class="text-lg font-semibold">Score: <span id="score" class="text-indigo-600">0</span></p>
+                <button id="reset-score-btn" class="text-sm text-gray-500 hover:text-indigo-600 transition">Reset Score</button>
+            </div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
+                <p class="font-medium">Question <span id="question-number"></span> of <span id="total-questions"></span></p>
+                <div class="flex items-center gap-2">
+                    <label for="jump-input" class="text-sm">Jump to:</label>
+                    <input type="number" id="jump-input" class="w-20 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 p-2">
+                    <button id="jump-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-md transition">Go</button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-2xl font-semibold mb-6 min-h-[80px]"></h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <p id="feedback-message" class="mt-4 text-center font-medium min-h-[24px]"></p>
+            <div class="mt-6 flex justify-between items-center">
+                <button id="prev-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">← Previous</button>
+                <div id="next-btn-container" class="hidden">
+                     <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition transform hover:scale-105">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-bold mb-4">Quiz Completed!</h2>
+            <p id="final-score" class="text-2xl mb-8">Your final score is 0 out of 0.</p>
+            <button id="restart-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition transform hover:scale-105">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA STRUCTURE ---
+            // All questions extracted from the provided PDF files.
+            const quizData = [
+                // Questions from "Auditing Standard 2017"
+                { question: "The Auditing Standards were first brought out by the IA&AD in", options: ["1994 and were subsequently revised in 2002.", "1994 and were subsequently revised in 2003.", "1995 and were subsequently revised in 2004.", "1995 and were subsequently revised in 2005."], answer: "1994 and were subsequently revised in 2002." },
+                { question: "The CAG's Auditing Standards set out the professional standards of auditing for", options: ["the organisation", "the individual auditors.", "the organisation as well as for its personnel - the individual auditors.", "the organisation as well as for its personnel - the individual auditors and also audited entities."], answer: "the organisation as well as for its personnel - the individual auditors." },
+                { question: "Auditing Standard has been divided into", options: ["2 chapters", "3 chapters", "4 chapters", "5 chapters"], answer: "3 chapters" },
+                { question: "Which of the following is not a chapter of Auditing Standard 2017", options: ["Basic Postulates", "General Standards", "Specific Standards", "None of the given"], answer: "None of the given" },
+                { question: "Pick the incorrect one", options: ["Auditing Standards establish the norms which are applicable to all public sector audit engagements, irrespective of their form or context.", "These standards incorporate the Prerequisites for the functioning of Supreme Audit Institutions and suitably rejected Fundamental Auditing Principles of the International Standards of Supreme Audit Institutions", "The Current Auditing Standards were issued in 2017 and effective from 1st April 2017", "None of the given"], answer: "These standards incorporate the Prerequisites for the functioning of Supreme Audit Institutions and suitably rejected Fundamental Auditing Principles of the International Standards of Supreme Audit Institutions" },
+                { question: "CAG shall perform such duties and exercise such powers in relation to the accounts of the Union and of the States and of any other authority or body as may be prescribed by or under any law made by Parliament under", options: ["Article 148", "Article 151", "Article 150", "Article 149"], answer: "Article 149" },
+                { question: "The reports of the CAG shall be submitted to the President/Governor as the case may be, who shall cause them to be laid before each House of Parliament/Legislature of the State under", options: ["Article 151", "Article 150", "Article 149", "Article 148"], answer: "Article 151" },
+                { question: "The audit mandate is laid down in", options: ["the Constitution of India", "the DPC Act, 1971", "specific legislations enacted over time by the Parliament and State Legislatures.", "All of the above"], answer: "All of the above" },
+                { question: "Pick the correct one regarding the provision under Article 279 of Constitution of India", options: ["Gross proceeds' in relation to any tax or duty shall be ascertained and certified by the CAG", "The certificate of the CAG in this regard shall be final.", "Both A&B", "None of the given"], answer: "The certificate of the CAG in this regard shall be final." },
+                { question: "Audit of accounts of District and Regional Councils of autonomous regions is envisaged by", options: ["Fifth Schedule", "Twelfth Schedule", "Sixth Schedule", "Eleventh Schedule"], answer: "Sixth Schedule" },
+                { question: "The general provisions relating to audit are elaborated in DPC Acts under Section", options: ["Section 1 to 26", "Section 13 to 24", "Section 12 to 21 and 24", "Section 13 to 21 and 24"], answer: "Section 13 to 21 and 24" },
+                { question: "State whether true or false: The audit mandate of CAG extends to a very large numbers of bodies or authorities and fulfil its mandate, SAI India undertakes financial audit, compliance audit, performance audit and combination of such audits", options: ["True", "False"], answer: "True" },
+                { question: "Prerequisites for functioning of the SAI include i. Independence ii. Discipline and Welfare iii. Accountability and Transparency iv. Ethics v. Quality assurance", options: ["i, iii, iv and v", "ii, iii, iv and v", "i, ii, iii and iv", "All of the above"], answer: "i, iii, iv and v" },
+                { question: "Independence of the SAI is ensured by", options: ["The existence of an appropriate and effective constitutional/ statutory/ legal framework and its application.", "This framework shall establish provisions that secure the functional independence of the Head of the SAI including security of tenure.", "SAI shall have the freedom to decide the form, content and timing of audit reports, to publish and disseminate them", "All of the above"], answer: "All of the above" },
+                { question: "SAI India has the functional and organisational autonomy required for carrying out its mandate and is free from direction or interference from the Legislature or the Executive in the matter except", options: ["selection of audit issues", "planning, programing, conduct, reporting and follow up of audits", "organisation and management of its office.", "None of the given"], answer: "None of the given" },
+                { question: "Pick the correct one", options: ["SAI India may accept specific requests for audits made by Legislature as expressed as a whole or through one of its committees or by the Government", "Where such requests are made SAI has no option but to comply", "Both A&B", "None of the given"], answer: "SAI India may accept specific requests for audits made by Legislature as expressed as a whole or through one of its committees or by the Government" },
+                { question: "Regulation of Audit and Accounts defines an auditable entity as", options: ["'office, authority, body, company, corporation or any other entity not subject to audit by the CAG'", "'office, authority, body, company, corporation or any other entity subject to audit by the CAG'", "'office, authority, body, company, corporation or any other entity whether subject to audit by the CAG' or not", "office, authority, body, company, corporation or any other entity having involved with Public money"], answer: "'office, authority, body, company, corporation or any other entity subject to audit by the CAG'" },
+                { question: "Independence of the SAI is ensured by", options: ["There shall exist effective follow up mechanisms on SAI's recommendations", "SAI shall have financial and managerial/administrative autonomy and the availability of appropriate human, material and monetary resources", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "The Constitution provides that the conditions of service of persons serving in the Indian Audit and Accounts Department and the administrative powers of the CAG shall be such as may be prescribed by rules made by the", options: ["CAG", "President", "CAG after consultation with the President", "President after consultation with the CAG"], answer: "President after consultation with the CAG" },
+                { question: "Responsible for ensuring that SAI India has the resources necessary to fulfil its mandate is", options: ["President", "Legislature", "CAG", "Ministry of Finance."], answer: "Legislature" },
+                { question: "State whether true or false: SAI India's functional autonomy precludes arrangements with auditable entities in regard to matters such as personnel management, property management or common purchasing of equipment and stores", options: ["True", "False"], answer: "False" },
+                { question: "Elements that ensure Accountability and Transparency of the SAI", options: ["SAI shall perform its duties under a legal framework that provides for accountability and transparency.", "SAI shall make public its mandate, mission and responsibilities.", "SAI shall adopt audit standards, processes and methods that are subjective and transparent.", "All of the above"], answer: "All of the above" },
+                { question: "The legal and reporting framework, organisational structure, strategy, procedures and actions to ensure that the SAI meets its legal obligations with regard to its audit mandate and reporting and that the SAI and its personnel can be held responsible for their actions refers to", options: ["Accountability", "Transparency", "Ethics", "All of the above"], answer: "Accountability" },
+                { question: "The SAI's timely, reliable, clear and relevant public reporting on its status, mandate, strategy, activities and performance as also of the audit findings, conclusions and public access to information about the SAI refers to", options: ["Independence", "Accountability", "Transparency", "Quality Control"], answer: "Transparency" },
+                { question: "Pick the correct one", options: ["i, ii and iii", "i, iii and iv", "ii, iii and iv", "All of the above"], answer: "i, iii and iv" },
+                { question: "Accountability and Transparency of the SAI are ensured by", options: ["SAI shall manage its operations economically, efficiently, effectively and in accordance with laws and regulations and report publicly on these matters.", "SAI shall report publicly on the results of audits and on conclusions regarding overall public sector activities after the said report is tabled in concerned legislature or presented to governing body as the case may be", "SAI shall communicate timely and widely on its activities and audit results through the website, media and other means once the Audit Reports are tabled in the concerned legislature.", "All of the above"], answer: "All of the above" },
+                { question: "SAI India shall have a Code of Ethics that is aligned with the Code of Ethics elaborated under the ISSAIs", options: ["ISSAI 20", "ISSAI 40", "ISSAI 30", "ISSAI 10"], answer: "ISSAI 30" },
+                { question: "The fundamental principles of ethics are i. Integrity ii. Independence iii. Objectivity and Impartiality iv. Confidentiality v. Competence.", options: ["ii, iii, iv and v", "i, ii, iv and v", "i, iii, iv and v", "All of the above"], answer: "All of the above" },
+                { question: "Elements of Quality Assurance and Quality Control include", options: ["i, ii, iii and iv", "ii, iii, iv and v", "i, ii, iv and v", "All of the above"], answer: "All of the above" },
+                { question: "The overall responsibility for the system of quality control in SAI rests with", options: ["Head of the SAI", "Head of the Field Offices", "Head of the Audit Party", "All the above jointly"], answer: "Head of the SAI" },
+                { question: "Pick the correct one regarding mechanism to ensure quality control in SAI", options: ["SAI India shall have an Audit Quality Management Framework that establishes appropriate quality control policies and procedures such as supervision and review responsibilities and ensures tools such as audit methodologies for all work carried out.", "SAI India may draw on a number of different sources to ensure that it has the necessary skills and expertise to carry out its range of work", "As resources are limited, SAI India may prioritise its work in a manner that takes into account the need to maintain quality.", "All of the above"], answer: "All of the above" },
+                { question: "State whether true or false: SAI India may invite external independent assessment of its activities and implementation of standards through a peer review in order to provide reasonable assurance that the policies and procedures relating to the system of quality control are relevant and adequate and is operating effectively.", options: ["True", "False"], answer: "True" },
+                { question: "The environment in which governments and other entities exercise responsibility for the use of national wealth, natural resources, resources derived from taxation and other sources in the delivery of services to citizens and other recipients is called", options: ["Public Sector Auditing Environment", "Private Sector Auditing Environment", "Mixed Auditing Environment", "Social Auditing Environment"], answer: "Public Sector Auditing Environment" },
+                { question: "Pick the correct one", options: ["Public sector auditing helps to create suitable conditions and reinforce the expectation that public sector entities and public servants will perform their functions effectively, efficiently, ethically and in accordance with the applicable laws and regulations.", "Public sector auditing is essential in that it provides legislature and oversight bodies, those charged with governance and the general public with information, independent and objective assessments concerning the stewardship and performance of public sector policies, programmes or operations.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "Public sector auditing contributes to good governance by:", options: ["ii, iii, iv and v", "i, ii, iii and iv", "i, ii, iv and v", "All of the above"], answer: "i, ii, iii and iv" },
+                { question: "There are three types of audit, pick the incorrect one", options: ["Concurrent Audit", "Financial Audit", "Performance Audit", "Compliance Audit"], answer: "Concurrent Audit" },
+                { question: "State whether true or false: SAI may also conduct combined audits incorporating financial, performance and/or compliance aspects.", options: ["True", "False"], answer: "True" },
+                { question: "Elements of Public Sector Auditing are Except", options: ["The three parties", "Subject matter, criteria and subject matter information", "Types of engagement", "Outcome of engagement"], answer: "Outcome of engagement" },
+                { question: "The three parties include except", options: ["the auditor", "the responsible party and", "controlling and monitoring parties", "intended users."], answer: "controlling and monitoring parties" },
+                { question: "The intended users are the individuals, organizations or classes thereof for whom the auditor prepares the audit report and the intended user is primarily", options: ["the Parliament or the Legislature", "general public", "the Parliament or the Legislature and general public", "the Parliament or the Legislature, various unions and committees and general public"], answer: "the Parliament or the Legislature and general public" },
+                { question: "The information, condition or activity that is measured or evaluated against certain criteria is called", options: ["Audit Evidence", "Audit Subject Matter", "Audit Design Matrix", "Audit Criteria"], answer: "Audit Subject Matter" },
+                { question: "The benchmarks used to evaluate the subject matter is called", options: ["Audit Criteria", "Audit Subject Matter", "Audit Design Matrix", "Audit Evidence"], answer: "Audit Criteria" },
+                { question: "Pick the correct one regarding the Audit Criteria", options: ["ii, iii and iv", "i, ii and iii", "i, ii and iv", "All of the above"], answer: "i, ii and iv" },
+                { question: "The outcome of evaluating or measuring the subject matter against the criteria is referred to as", options: ["Audit Subject Matter", "Audit Criteria", "Audit Evidence", "Subject Matter Information"], answer: "Subject Matter Information" },
+                { question: "Criteria should be objective that means they should include the elements", options: ["neutrality", "general acceptance", "comparability with criteria used in similar audits", "All of the above"], answer: "All of the above" },
+                { question: "How many types of audit engagement are there in Public Sector Auditing?", options: ["two", "three", "four", "five"], answer: "two" },
+                { question: "Pick the correct type of audit engagement in Public Sector Auditing", options: ["Direct audit engagement and Indirect audit engagement", "Attestation Engagements and Direct Reporting Engagements", "Central audit engagement and local audit engagement", "Test audit engagement and Concurrent audit engagement"], answer: "Attestation Engagements and Direct Reporting Engagements" },
+                { question: "Pick the correct in respect of Attestation Engagements", options: ["The auditor measures the subject matter against the criteria and presents the subject matter information and gathers sufficient and appropriate audit evidence to provide a reasonable basis for expressing a conclusion.", "Financial audits and Performance audit are always attestation engagements", "Both A&B", "none of the given."], answer: "none of the given." },
+                { question: "Pick the correct in respect of Direct Reporting Engagements", options: ["The auditor measures or evaluates the subject matter against the criteria.", "The outcome of measuring the subject matter against the criteria is presented in the audit report in the form of findings, conclusions, recommendations or an opinion.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "Type of audit generally being direct reporting engagements", options: ["Performance and compliance audits", "Compliance and Financial audits", "Performance and Financial audits", "Performance, Financial and Compliance audits"], answer: "Performance and compliance audits" },
+                { question: "Pick the correct in respect of forms of providing assurance", options: ["Through opinions and conclusions which explicitly convey the level of assurance. This applies to all attestation engagements and certain direct reporting engagements.", "In other forms where the auditor does not give an explicit statement of assurance on the subject matter rather provides the users with the necessary degree of confidence regarding development of finding & conclusion.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "Levels of assurance are", options: ["Three levels-High, Medium and Low", "Two levels-Reasonable and Limited", "Two Level-High and Low", "Three levels-Reasonable, Absolute and Limited"], answer: "Two levels-Reasonable and Limited" },
+                { question: "State whether true or false: Reasonable assurance is high, but not absolute, given the inherent limitations of an audit, the result of which is that most of the audit evidence obtained by the auditor will be conclusive rather than persuasive.", options: ["True", "False"], answer: "False" },
+                { question: "In reasonable assurance the audit conclusion is expressed (either explicitly or in other forms conveying the necessary degree of confidence)", options: ["positively", "negatively", "either positively or negatively", "balanced way"], answer: "positively" },
+                { question: "Pick the correct one in respect of Limited Audit Assurance", options: ["A limited assurance conveys the limited nature of the assurance provided.", "The audit conclusion is expressed in a negative manner.", "It is stated that based on the procedures performed, nothing has come to the auditor's attention to cause the auditor to believe that the subject matter is not in compliance with the applicable criteria.", "All of the above"], answer: "All of the above" },
+                { question: "The principles of public sector auditing constitute the general standards that apply to", options: ["SAI India's personnel as auditors", "Audited entities", "Both SAI India's personnel as auditors and Audited entities", "SAI India's personnel as auditors, Audited entities and Intended users"], answer: "SAI India's personnel as auditors" },
+                { question: "The principles of public sector auditing are categorised into", options: ["General Principles and Specific Principles", "General Principles, Specific Principles and Transitional Principles", "General Principles and Principles related to the audit process", "General Principles, Principles related to the audit process and Technical Support and Guidance"], answer: "General Principles and Principles related to the audit process" },
+                { question: "General principles include", options: ["ii, iii, iv and v", "i, ii, iii and iv", "i, ii, iv and v", "All of the above"], answer: "All of the above" },
+                { question: "Maintaining professional distance, an alert and questioning attitude when assessing the sufficiency and appropriateness of evidence obtained throughout the audit and remaining open-minded and receptive to all views and arguments is referred to as", options: ["Professional Judgement", "Professional Scepticism", "Professional Skill", "Due Care"], answer: "Professional Scepticism" },
+                { question: "The application of collective knowledge, skills and experience to the audit process.", options: ["Professional Judgement", "Professional Scepticism", "Professional Skill", "Due Care"], answer: "Professional Judgement" },
+                { question: "Due care on the part of auditor means", options: ["Auditors shall plan and conduct audits in a diligent manner.", "Auditors shall avoid any conduct that might discredit their work.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "Matters such as the direction, review and supervision of the audit process and the need for consultation in order to reach decisions on difficult or contentious matters are covered under", options: ["Audit Team Management and Skills", "Professional Judgement", "Professional Scepticism", "Quality Control"], answer: "Quality Control" },
+                { question: "Pick the correct regarding Audit Team Management and Skills EXCEPT", options: ["The audit team shall individually possess the knowledge, skills expertise and competence necessary to successfully complete the audit.", "This includes an understanding and practical experience of the type of audit being conducted, familiarity with the applicable standards and legislation, an understanding of the entity's operations and the ability and experience to exercise professional judgement.", "The auditor may use the work of internal auditors, other auditors or experts, however, SAI, India has the sole responsibility for any audit opinion or report it might produce on the subject matter and that responsibility is not reduced by its use of work done by other parties.", "None of the given"], answer: "The audit team shall individually possess the knowledge, skills expertise and competence necessary to successfully complete the audit." },
+                { question: "The audit risk is the risk that", options: ["the audit report may be appropriate.", "the audit report may be inappropriate", "the audit report may be economical", "the audit report may be non-economical"], answer: "the audit report may be inappropriate" },
+                { question: "When the objective is to provide reasonable assurance,", options: ["the auditor shall reduce audit risk to an acceptably low level given the circumstances of the audit.", "the auditor shall increase audit risk to an acceptably high level given the circumstances of the audit", "either A or B", "the auditor shall increase and decrease audit risk to an acceptably high and low level given the circumstances of the audit to arrive at an average level"], answer: "the auditor shall reduce audit risk to an acceptably low level given the circumstances of the audit." },
+                { question: "The audit may also aim to provide limited assurance which in the auditor's professional judgment, will be meaningful to", options: ["the auditor", "audited entities", "the intended users", "All of the above"], answer: "the intended users" },
+                { question: "Auditor shall consider materiality", options: ["at planning stage", "at audit execution stage", "at reporting stage", "throughout the audit process"], answer: "throughout the audit process" },
+                { question: "A matter can be judged material if knowledge of it would be likely to influence the decisions of the", options: ["the auditor", "audited entities", "the intended users", "All of the above"], answer: "the intended users" },
+                { question: "Depending upon the auditor's interpretation of the users' needs, determining materiality is a matter of", options: ["Professional Scepticism", "Professional Judgement", "Due Care", "Audit Team Management Skill"], answer: "Professional Judgement" },
+                { question: "Materiality is of", options: ["two kinds-Materiality by Value and Materiality by Nature", "three kinds-Materiality by Value, Materiality by Nature and Materiality by Context", "two kind-Materiality by Inherent and Materiality by Control", "three kinds- Materiality by Inherent, Materiality by Control and Materiality by Detection"], answer: "three kinds-Materiality by Value, Materiality by Nature and Materiality by Context" },
+                { question: "The acid test for good documentation is that", options: ["an experienced auditor with no previous connection with the audit should be able, without difficulty, to ascertain the evidence gathered and understand and support the conclusions reached", "an experienced auditor with previous connection with the audit should be able, without difficulty, to ascertain the evidence gathered and understand and support the conclusions reached", "an unexperienced auditor with no previous connection with the audit should be able, without difficulty, to ascertain the evidence gathered and understand and support the conclusions reached", "an unexperienced auditor with previous connection with the audit should be able, without difficulty, to ascertain the evidence gathered and understand and support the conclusions reached"], answer: "an experienced auditor with no previous connection with the audit should be able, without difficulty, to ascertain the evidence gathered and understand and support the conclusions reached" },
+                { question: "Importance of sound documentation", options: ["i, ii, iv and v", "i, ii, iii and iv", "i, iii, iv and v", "All of the above"], answer: "All of the above" },
+                { question: "Pre-requisite of a sound documentation", options: ["i, ii, iv and v", "i, ii, iii and iv", "i, iii, iv and v", "All of the above"], answer: "All of the above" },
+                { question: "Pick the correct one regarding communication aspect of audit", options: ["Communication shall include obtaining information relevant to the audit and providing management/ those charged with governance with timely observations and findings throughout the engagement.", "Auditors shall establish effective communication throughout the audit process", "Written communication is vital for significant audit findings, which auditors are required to communicate to those charged with governance.", "All of the above"], answer: "All of the above" },
+                { question: "State whether true or false: It is important to promote effective two-way communication throughout the engagement.", options: ["True", "False"], answer: "True" },
+                { question: "Principles related to the audit process include", options: ["Planning the audit", "Conducting the audit", "Reporting & Follow-up", "All of the above"], answer: "All of the above" },
+                { question: "Planning the Audit includes", options: ["i, ii and iii", "i, ii and iv", "i, iii and iv", "All of the above"], answer: "All of the above" },
+                { question: "Risks of fraud relevant to the audit objectives except", options: ["The primary responsibility for the prevention and detection of fraud rests with the audit team.", "Fraud is a broad legal concept and the auditor does not make legal determination of fraud.", "They shall maintain an attitude of professional scepticism and be alert to the possibility of fraud throughout the audit process.", "None of the given"], answer: "The primary responsibility for the prevention and detection of fraud rests with the audit team." },
+                { question: "Planning for a specific audit includes", options: ["strategic aspects", "operational aspects.", "both strategic and operation aspects", "Strategic, operational and residuary aspects"], answer: "both strategic and operation aspects" },
+                { question: "Strategic aspects of audit planning include", options: ["Strategically, planning shall define the audit scope, objectives and approach", "Professional scepticism shall be exercised to decide on a suitable methodology depending upon the subject matters, audit objectives being pursued and the envisaged scope of audit", "Both A&B", "All of the above"], answer: "Strategically, planning shall define the audit scope, objectives and approach" },
+                { question: "Pick the incorrectly matched", options: ["Objectives-what the audit is intended to accomplish.", "Scope-subject matter and the criteria directly related to the objectives.", "Approach-nature and extent of the procedures gathering audit evidence.", "None of the given"], answer: "None of the given" },
+                { question: "Operational aspects of audit planning include", options: ["entails setting a timetable for audit and defining the nature, timing and extent of the audit procedures.", "auditors shall assign the members of their team as appropriate and identify other resources that may be required, such as subject experts.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "Auditors shall perform audit procedures that provide", options: ["sufficient audit evidence to support the audit report", "appropriate audit evidence to support the audit report", "sufficient and appropriate audit evidence to support the audit report", "sufficient, appropriate and conclusive audit evidence to support the audit report"], answer: "sufficient and appropriate audit evidence to support the audit report" },
+                { question: "Pick the incorrect", options: ["The auditor's decisions on the nature, timing and extent of audit procedures will impact on the evidence to be obtained.", "The choice of procedures will not depend on the risk assessment or problem analysis.", "Audit evidence is any information used by the auditor to determine whether the subject matter complies with the applicable criteria.", "None of the given"], answer: "The choice of procedures will not depend on the risk assessment or problem analysis." },
+                { question: "Sufficient audit evidence denotes", options: ["quantity of audit evidence", "quality of audit evidence", "both quantity and quality of the audit evidence", "either quantity or quality of the audit evidence"], answer: "quantity of audit evidence" },
+                { question: "Appropriate audit evidence denotes", options: ["quantity of audit evidence", "quality of audit evidence", "both quantity and quality of the audit evidence", "either quantity or quality of the audit evidence"], answer: "quality of audit evidence" },
+                { question: "Pick the correct one", options: ["Sufficient audit evidence persuades a knowledgeable person that the findings are reasonable", "Appropriate audit evidence establishes evidence being relevant, valid and reliable.", "Both A&B", "None of the given"], answer: "Both A&B" },
+                { question: "The reliability of evidence is influenced by its source and nature, and is dependent on the specific circumstances in which the evidence was obtained. Thus audit evidence becomes more reliable", options: ["i, ii, iii and iv", "ii, iii, iv and v", "i, iii, iv and v", "All of the above"], answer: "ii, iii, iv and v" },
+                { question: "Pick the correct one", options: ["The auditor's assessment of the evidence shall be objective, fair and balanced.", "Preliminary findings shall be communicated to and discussed with the entity being audited to confirm their validity.", "The auditor must respect all requirements regarding confidentiality.", "All of the above"], answer: "All of the above" },
+                { question: "Based on the findings, to reach a conclusion on the subject matter or subject matter information the auditor", options: ["shall exercise professional judgement", "shall exercise professional scepticism", "shall exercise both professional judgment and professional scepticism", "shall exercise due care."], answer: "shall exercise professional judgement" },
+                { question: "Auditors shall prepare a report based on the conclusions reached that should be", options: ["Reports shall be easy to understand, free from vagueness or ambiguity and complete.", "They shall be objective and fair, only including information which is supported by sufficient and appropriate audit evidence and ensuring that findings are put into perspective and context.", "The form and content of a report will depend on the nature of the audit, the intended users, the applicable standards and legal requirements", "All of the above"], answer: "All of the above" },
+                { question: "The reports can appear in", options: ["short form", "long form", "short form or long form", "short form and long form"], answer: "short form or long form" },
+                { question: "Pick the correct one", options: ["Long-form reports generally describe in detail the audit scope, audit findings and conclusions, including potential consequences and constructive recommendations to enable remedial action and generally in a more standardized format.", "Short-form reports are more condensed and generally not in a more standardized format.", "Both A&B", "None of the given"], answer: "None of the given" },
+                { question: "Type of audit engagements the audit report of which may express an opinion as to whether the subject matter information is, in all material respects, free from misstatement and/or whether the subject matter complies, in all material respects, with the established criteria is called", options: ["Direct reporting engagements", "Attestation engagements", "Central Audit engagement", "All of the above"], answer: "Attestation engagements" },
+                { question: "State whether true or false: In an attestation engagement the report is generally referred to as the Auditor's Report.", options: ["True", "False"], answer: "True" },
+                { question: "When an audit opinion or conclusion is used to convey the level of assurance, the opinion or conclusion shall", options: ["not be in a standardised format", "be in a standardised format.", "either be in in a standardised format or not depending nature of opinion or conclusion", "either be in in a standardised format or not depending upon the need of intended users"], answer: "be in a standardised format." },
+                { question: "Pick the correct one", options: ["Opinion may be reasonable or limited", "Opinion may be persuasive or conclusive", "Opinion may be unmodified or modified", "Opinion may be standalone or integrated"], answer: "Opinion may be unmodified or modified" },
+                { question: "An unmodified opinion/conclusion is used when", options: ["absolute assurance has been obtained", "when reasonable assurance has been obtained", "either limited assurance has been obtained", "either limited or reasonable assurance has been obtained"], answer: "either limited or reasonable assurance has been obtained" },
+                { question: "Which of the following is not a modified opinion", options: ["Qualified (except for)", "Adverse", "Disclaimer", "None of the given"], answer: "None of the given" },
+                { question: "Where the auditor disagrees with, or is unable to obtain sufficient and appropriate audit evidence about certain items in the subject matter which are, or could be, material but not pervasive, the type of opinion to be expressed shall be", options: ["unmodified opinion", "qualified opinion", "Adverse opinion", "Disclaimer"], answer: "qualified opinion" },
+                { question: "Where the auditor, having obtained sufficient and appropriate audit evidence, concludes that deviations or misstatements, whether individually or in the aggregate, are both material and pervasive, the type of opinion to be expressed shall be", options: ["Adverse opinion", "qualified opinion", "unmodified opinion", "Disclaimer"], answer: "Adverse opinion" },
+                { question: "Where the auditor is unable to obtain sufficient and appropriate audit evidence due to an uncertainty or scope limitation which is both material and pervasive, the type of opinion to be expressed shall be", options: ["Adverse opinion", "qualified opinion", "Disclaimer", "unmodified opinion"], answer: "Disclaimer" },
+                { question: "Pick the correct one", options: ["Conveying an opinion and expression of conclusion is generally related to financial audits", "Conveying an opinion is generally to compliance audits.", "Conveying an opinion is generally related to compliance audits and expression of conclusion is relevant to financial audits", "Conveying an opinion is generally related to financial audits and expression of conclusion is relevant to compliance audits."], answer: "Conveying an opinion is generally related to financial audits and expression of conclusion is relevant to compliance audits." },
+                
+                // Questions from "MCQ for DAE for AP & TS_1.pdf"
+                { question: "Which Article of Constitution deals with appointment of CAG?", options: ["Article 150", "Article 151", "Article 148", "Article 149"], answer: "Article 148" },
+                { question: "Which authority framed the Govt. Accounting Rules 1990", options: ["Comptroller and Auditor General of India", "Controller General of Accounts", "NITI Ayog", "President of India"], answer: "President of India" },
+                { question: "Form of Accounts of defined by", options: ["Rule 28 of GAR 1990", "Rule 31 of GAR 1990", "Rule 29 of GAR 1990", "None of the above"], answer: "Rule 28 of GAR 1990" },
+                { question: "Which Article deals with Audit reports of Union and States", options: ["Article 156", "Article 150", "Article 151", "Article 148"], answer: "Article 151" },
+                { question: "Accounting procedures and practices of State prescribed in", options: ["MSO (A&E) Volume I", "MSO (Audit) Volume I", "MSO (A&E) Volume II", "MSO (Audit) Volume II"], answer: "MSO (A&E) Volume I" },
+                { question: "Which State Govt. does not have account with RBI", options: ["Madhya Pradesh", "Sikkim", "Manipur", "Meghalaya"], answer: "Sikkim" },
+                { question: "Under which Act institution of CGA created", options: ["CAG's DPC Act 1981", "CAG's DPC Act 1971", "CAG'S DPC Act 1972", "Appointment by President of India"], answer: "CAG's DPC Act 1971" },
+            ];
+
+            // --- DOM ELEMENTS ---
+            const quizSubtitle = document.getElementById('quiz-subtitle');
+            const scoreEl = document.getElementById('score');
+            const questionNumberEl = document.getElementById('question-number');
+            const totalQuestionsEl = document.getElementById('total-questions');
+            const progressBar = document.getElementById('progress-bar');
+            const questionTextEl = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackMessageEl = document.getElementById('feedback-message');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextBtnContainer = document.getElementById('next-btn-container');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizHeader = document.getElementById('quiz-header');
+            const questionArea = document.getElementById('question-area');
+            const resultScreen = document.getElementById('result-screen');
+            const finalScoreEl = document.getElementById('final-score');
+            const restartBtn = document.getElementById('restart-btn');
+            const resetScoreBtn = document.getElementById('reset-score-btn');
+            const jumpInput = document.getElementById('jump-input');
+            const jumpBtn = document.getElementById('jump-btn');
+
+            // --- QUIZ STATE ---
+            let currentQuestionIndex = 0;
+            let score = 0;
+            const totalQuestions = quizData.length;
+            // Store user answers to re-display when navigating
+            let userAnswers = new Array(totalQuestions).fill(null); 
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Initializes or restarts the quiz.
+             */
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                userAnswers = new Array(totalQuestions).fill(null);
+                
+                quizSubtitle.textContent = `Complete ${totalQuestions} Questions - Exam Preparation Tool`;
+                totalQuestionsEl.textContent = totalQuestions;
+                jumpInput.max = totalQuestions;
+                jumpInput.min = 1;
+
+                resultScreen.classList.add('hidden');
+                quizHeader.style.display = 'block';
+                questionArea.style.display = 'block';
+                
+                loadQuestion(currentQuestionIndex);
+                updateScore();
+            }
+
+            /**
+             * Loads a question and its options onto the page.
+             * @param {number} index - The index of the question to load.
+             */
+            function loadQuestion(index) {
+                // Clear previous question's animation and feedback
+                questionArea.classList.remove('fade-in');
+                void questionArea.offsetWidth; // Trigger reflow to restart animation
+                questionArea.classList.add('fade-in');
+                
+                feedbackMessageEl.textContent = '';
+                feedbackMessageEl.className = 'mt-4 text-center font-medium min-h-[24px]';
+                nextBtnContainer.classList.add('hidden');
+
+                const question = quizData[index];
+                questionTextEl.textContent = question.question;
+                questionNumberEl.textContent = index + 1;
+                optionsContainer.innerHTML = '';
+
+                // Create and append option buttons
+                question.options.forEach(optionText => {
+                    const button = document.createElement('button');
+                    button.textContent = optionText;
+                    button.className = 'w-full border-2 border-gray-300 rounded-lg p-4 text-left transition duration-200 hover:bg-indigo-100 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+                    button.addEventListener('click', () => selectAnswer(optionText, button));
+                    optionsContainer.appendChild(button);
+                });
+
+                updateNavigation();
+                updateProgressBar();
+                
+                // If the user has already answered this question, show the result
+                if (userAnswers[index] !== null) {
+                    showPreviousAnswer();
+                }
+            }
+            
+            /**
+             * Handles the user's selection of an answer.
+             * @param {string} selectedOption - The text of the selected option.
+             * @param {HTMLElement} selectedButton - The button element that was clicked.
+             */
+            function selectAnswer(selectedOption, selectedButton) {
+                // Prevent re-answering
+                if (userAnswers[currentQuestionIndex] !== null) return;
+
+                const question = quizData[currentQuestionIndex];
+                const isCorrect = selectedOption === question.answer;
+
+                userAnswers[currentQuestionIndex] = {
+                    selected: selectedOption,
+                    correct: question.answer,
+                    isCorrect: isCorrect
+                };
+
+                if (isCorrect) {
+                    score++;
+                    feedbackMessageEl.textContent = 'Correct!';
+                    feedbackMessageEl.classList.add('text-green-600');
+                } else {
+                    const correctOptionIndex = question.options.indexOf(question.answer);
+                    const correctOptionLetter = String.fromCharCode(65 + correctOptionIndex); // A, B, C, D
+                    feedbackMessageEl.textContent = `Wrong! The correct answer is ${correctOptionLetter}: ${question.answer}`;
+                    feedbackMessageEl.classList.add('text-red-600');
+                }
+                
+                updateScore();
+                styleAnswerButtons();
+                nextBtnContainer.classList.remove('hidden');
+            }
+
+            /**
+             * Styles the option buttons based on the user's answer.
+             */
+            function styleAnswerButtons() {
+                const answerInfo = userAnswers[currentQuestionIndex];
+                if (!answerInfo) return;
+
+                const { selected, correct, isCorrect } = answerInfo;
+                const optionButtons = Array.from(optionsContainer.children);
+
+                optionButtons.forEach(button => {
+                    button.disabled = true; // Disable all buttons after an answer
+                    if (button.textContent === correct) {
+                        button.classList.add('btn-correct');
+                    } else if (button.textContent === selected && !isCorrect) {
+                        button.classList.add('btn-incorrect');
+                    }
+                });
+            }
+
+            /**
+             * Re-applies styles when navigating back to an already answered question.
+             */
+            function showPreviousAnswer() {
+                styleAnswerButtons();
+                const answerInfo = userAnswers[currentQuestionIndex];
+                if (answerInfo.isCorrect) {
+                    feedbackMessageEl.textContent = 'Correct!';
+                    feedbackMessageEl.classList.add('text-green-600');
+                } else {
+                    const correctOptionIndex = quizData[currentQuestionIndex].options.indexOf(answerInfo.correct);
+                    const correctOptionLetter = String.fromCharCode(65 + correctOptionIndex);
+                    feedbackMessageEl.textContent = `Wrong! The correct answer is ${correctOptionLetter}: ${answerInfo.correct}`;
+                    feedbackMessageEl.classList.add('text-red-600');
+                }
+                nextBtnContainer.classList.remove('hidden');
+            }
+
+            /**
+             * Updates the score display.
+             */
+            function updateScore() {
+                scoreEl.textContent = score;
+            }
+
+            /**
+             * Updates the state of the navigation buttons (Prev/Next).
+             */
+            function updateNavigation() {
+                prevBtn.disabled = currentQuestionIndex === 0;
+            }
+
+            /**
+             * Updates the width of the progress bar.
+             */
+            function updateProgressBar() {
+                const progressPercentage = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+
+            /**
+             * Shows the final result screen.
+             */
+            function showResults() {
+                quizHeader.style.display = 'none';
+                questionArea.style.display = 'none';
+                resultScreen.classList.remove('hidden');
+                finalScoreEl.textContent = `Your final score is ${score} out of ${totalQuestions}.`;
+            }
+            
+            /**
+             * Jumps to a specific question number.
+             */
+            function jumpToQuestion() {
+                const questionNum = parseInt(jumpInput.value);
+                if (questionNum >= 1 && questionNum <= totalQuestions) {
+                    currentQuestionIndex = questionNum - 1;
+                    loadQuestion(currentQuestionIndex);
+                    jumpInput.value = ''; // Clear input after jump
+                } else {
+                    // Optional: show a small error message or just ignore
+                    jumpInput.value = '';
+                }
+            }
+
+            // --- EVENT LISTENERS ---
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    loadQuestion(currentQuestionIndex);
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentQuestionIndex < totalQuestions - 1) {
+                    currentQuestionIndex++;
+                    loadQuestion(currentQuestionIndex);
+                } else {
+                    showResults();
+                }
+            });
+
+            restartBtn.addEventListener('click', startQuiz);
+            
+            resetScoreBtn.addEventListener('click', () => {
+                score = 0;
+                updateScore();
+                // Optionally reset answers as well
+                // userAnswers = new Array(totalQuestions).fill(null);
+                // loadQuestion(currentQuestionIndex);
+            });
+            
+            jumpBtn.addEventListener('click', jumpToQuestion);
+            jumpInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    jumpToQuestion();
+                }
+            });
+
+            // --- INITIALIZATION ---
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
